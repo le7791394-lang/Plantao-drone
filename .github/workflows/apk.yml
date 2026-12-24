@@ -1,0 +1,24 @@
+name: Gerar APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cat parte_aa* parte_ab* > projeto.zip && unzip -o projeto.zip
+      - name: Embutir o Three.js
+        run: |
+          B=https://cdn.jsdelivr.net/npm/three@0.147.0
+          cd app/src/main/assets
+          curl -fsSLO $B/build/three.min.js
+          curl -fsSLO $B/examples/js/loaders/GLTFLoader.js
+          curl -fsSLO $B/examples/js/utils/SkeletonUtils.js
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlantaoDrone-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
